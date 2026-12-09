@@ -273,11 +273,6 @@ class AM100Runtime:
 
         command = CONFIG_COMMANDS[setting]
         value_offset = CONFIG_VALUE_OFFSETS[setting]
-        packet = bytearray(CONFIG_PACKET_SIZE)
-        packet[0] = command
-        packet[value_offset] = value
-        # The app sets beepMode to false before writing these two preferences.
-        packet[19] = 0
 
         async with self.gatt_lock:
             ble_device = bluetooth.async_ble_device_from_address(
@@ -301,6 +296,28 @@ class AM100Runtime:
                     f"Acer AM100 {self.address}",
                     max_attempts=2,
                 )
+                # The monitor applies the whole configuration packet, so read the
+                # current values first and preserve the other setting. Otherwise
+                # writing one preference would reset the other (for example,
+                # muting the sound alerts would also turn the display off).
+                current_raw = await client.read_gatt_char(CONFIG_CHARACTERISTIC_UUID)
+                if not self.update_config_from_ble(current_raw):
+                    raise HomeAssistantError(
+                        translation_domain=DOMAIN,
+                        translation_key="config_response_incomplete",
+                    )
+
+                packet = bytearray(CONFIG_PACKET_SIZE)
+                packet[0] = command
+                light_level = self.config.get("light_level")
+                sound_notification = self.config.get("sound_notification")
+                if light_level is not None:
+                    packet[11] = int(light_level)
+                if sound_notification is not None:
+                    packet[13] = int(sound_notification)
+                packet[value_offset] = value
+                # The app sets beepMode to false before writing these preferences.
+                packet[19] = 0
                 await client.write_gatt_char(
                     CONFIG_CHARACTERISTIC_UUID, bytes(packet), response=True
                 )
