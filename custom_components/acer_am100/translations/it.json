@@ -47,15 +47,34 @@
       "air_quality": {
         "name": "Qualità dell'aria",
         "state": {
-          "Buona": "Buona",
-          "Moderata": "Moderata",
-          "Insalubre per gruppi sensibili": "Insalubre per gruppi sensibili",
-          "Insalubre": "Insalubre",
-          "Molto insalubre": "Molto insalubre"
+          "Good": "Buona",
+          "Moderate": "Moderata",
+          "Unhealthy for sensitive groups": "Insalubre per gruppi sensibili",
+          "Unhealthy": "Insalubre",
+          "Very unhealthy": "Molto insalubre"
         }
       },
       "major_pollutant": {
-        "name": "Fonte principale di inquinamento"
+        "name": "Fonte principale di inquinamento",
+        "state": {
+          "not_needed": "Non necessaria",
+          "none_above_green": "Nessuna tra i parametri considerati",
+          "co2eq": "CO₂eq",
+          "tvoc": "TVOC",
+          "pm25": "PM2.5",
+          "pm10": "PM10",
+          "co2eq_tvoc": "CO₂eq + TVOC",
+          "co2eq_pm25": "CO₂eq + PM2.5",
+          "co2eq_pm10": "CO₂eq + PM10",
+          "tvoc_pm25": "TVOC + PM2.5",
+          "tvoc_pm10": "TVOC + PM10",
+          "pm25_pm10": "PM2.5 + PM10",
+          "co2eq_tvoc_pm25": "CO₂eq + TVOC + PM2.5",
+          "co2eq_tvoc_pm10": "CO₂eq + TVOC + PM10",
+          "co2eq_pm25_pm10": "CO₂eq + PM2.5 + PM10",
+          "tvoc_pm25_pm10": "TVOC + PM2.5 + PM10",
+          "co2eq_tvoc_pm25_pm10": "CO₂eq + TVOC + PM2.5 + PM10"
+        }
       },
       "temperature": {
         "name": "Temperatura"
@@ -154,6 +173,44 @@
       "sleep_light_sensitivity": {
         "name": "Sensibilità luminosa sospensione"
       }
+    }
+  },
+  "exceptions": {
+    "setting_not_supported": {
+      "message": "Impostazione AM100 non supportata: {setting}."
+    },
+    "device_unreachable": {
+      "message": "Acer AM100 non raggiungibile tramite Bluetooth."
+    },
+    "config_response_incomplete": {
+      "message": "L'AM100 ha restituito una risposta di configurazione incompleta."
+    },
+    "setting_not_confirmed": {
+      "message": "Impostazione {setting} non confermata dall'Acer AM100: richiesto {requested}, restituito {actual}."
+    },
+    "setting_write_failed": {
+      "message": "Impossibile modificare l'impostazione {setting} dell'Acer AM100."
+    },
+    "sensitivity_out_of_range": {
+      "message": "La sensibilità deve essere compresa tra {min} e {max}."
+    },
+    "config_not_read": {
+      "message": "La configurazione dell'AM100 non è ancora stata letta completamente via BLE."
+    },
+    "sleep_data_invalid": {
+      "message": "I dati di configurazione Sleep letti dall'AM100 non sono validi."
+    },
+    "sleep_not_confirmed": {
+      "message": "Impostazione sospensione non confermata dall'Acer AM100. Richiesto: sospensione={requested_suspended}, modalità luce={requested_light}, sensibilità={requested_sensitivity}, luminosità_display={requested_light_level}, avvisi_sonori={requested_sound}. Restituito: sospensione={actual_suspended}, modalità luce={actual_light}, sensibilità={actual_sensitivity}, luminosità_display={actual_light_level}, avvisi_sonori={actual_sound}."
+    },
+    "sleep_write_failed": {
+      "message": "Impossibile modificare la sospensione automatica dell'Acer AM100."
+    },
+    "invalid_option": {
+      "message": "Opzione AM100 non valida: {option}."
+    },
+    "sensitivity_not_read": {
+      "message": "Sensibilità luminosa AM100 non ancora letta."
     }
   }
 }

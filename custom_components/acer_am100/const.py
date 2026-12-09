@@ -51,20 +51,20 @@ SENSOR_STATE_OPTIONS: Final = tuple(SENSOR_STATE_NAMES.values())
 # Color indices and threshold arrays extracted from Acer AM100 application resources.
 # For gas/particle values, boundaries are upper limits for each color band.
 ACER_COLORS: Final = (
-    ("Verde", "#5ECE24"),
-    ("Giallo", "#E3C000"),
-    ("Arancione", "#DB8D00"),
-    ("Rosso", "#E02C1E"),
-    ("Viola", "#7C008F"),
+    ("Green", "#5ECE24"),
+    ("Yellow", "#E3C000"),
+    ("Orange", "#DB8D00"),
+    ("Red", "#E02C1E"),
+    ("Purple", "#7C008F"),
 )
 
 # IAQ app palette has a sixth entry that repeats the last (purple) color.
 IAQ_BANDS = (
-    (0, 50, "Buona", "Verde", "#5ECE24"),
-    (51, 100, "Moderata", "Giallo", "#E3C000"),
-    (101, 150, "Insalubre per gruppi sensibili", "Arancione", "#DB8D00"),
-    (151, 200, "Insalubre", "Rosso", "#E02C1E"),
-    (201, None, "Molto insalubre", "Viola", "#7C008F"),
+    (0, 50, "Good", "Green", "#5ECE24"),
+    (51, 100, "Moderate", "Yellow", "#E3C000"),
+    (101, 150, "Unhealthy for sensitive groups", "Orange", "#DB8D00"),
+    (151, 200, "Unhealthy", "Red", "#E02C1E"),
+    (201, None, "Very unhealthy", "Purple", "#7C008F"),
 )
 
 # Acer standard_value_co2eq / standard_value_voc / standard_value_pm25 /

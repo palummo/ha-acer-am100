@@ -47,15 +47,34 @@
       "air_quality": {
         "name": "Air quality",
         "state": {
-          "Buona": "Good",
-          "Moderata": "Moderate",
-          "Insalubre per gruppi sensibili": "Unhealthy for sensitive groups",
-          "Insalubre": "Unhealthy",
-          "Molto insalubre": "Very unhealthy"
+          "Good": "Good",
+          "Moderate": "Moderate",
+          "Unhealthy for sensitive groups": "Unhealthy for sensitive groups",
+          "Unhealthy": "Unhealthy",
+          "Very unhealthy": "Very unhealthy"
         }
       },
       "major_pollutant": {
-        "name": "Main pollution source"
+        "name": "Main pollution source",
+        "state": {
+          "not_needed": "Not needed",
+          "none_above_green": "None of the considered parameters",
+          "co2eq": "CO₂eq",
+          "tvoc": "TVOC",
+          "pm25": "PM2.5",
+          "pm10": "PM10",
+          "co2eq_tvoc": "CO₂eq + TVOC",
+          "co2eq_pm25": "CO₂eq + PM2.5",
+          "co2eq_pm10": "CO₂eq + PM10",
+          "tvoc_pm25": "TVOC + PM2.5",
+          "tvoc_pm10": "TVOC + PM10",
+          "pm25_pm10": "PM2.5 + PM10",
+          "co2eq_tvoc_pm25": "CO₂eq + TVOC + PM2.5",
+          "co2eq_tvoc_pm10": "CO₂eq + TVOC + PM10",
+          "co2eq_pm25_pm10": "CO₂eq + PM2.5 + PM10",
+          "tvoc_pm25_pm10": "TVOC + PM2.5 + PM10",
+          "co2eq_tvoc_pm25_pm10": "CO₂eq + TVOC + PM2.5 + PM10"
+        }
       },
       "temperature": {
         "name": "Temperature"
@@ -154,6 +173,44 @@
       "sleep_light_sensitivity": {
         "name": "Sleep light sensitivity"
       }
+    }
+  },
+  "exceptions": {
+    "setting_not_supported": {
+      "message": "Unsupported AM100 setting: {setting}."
+    },
+    "device_unreachable": {
+      "message": "Acer AM100 is not reachable via Bluetooth."
+    },
+    "config_response_incomplete": {
+      "message": "The AM100 returned an incomplete configuration response."
+    },
+    "setting_not_confirmed": {
+      "message": "Setting {setting} was not confirmed by the Acer AM100: requested {requested}, returned {actual}."
+    },
+    "setting_write_failed": {
+      "message": "Unable to change setting {setting} on the Acer AM100."
+    },
+    "sensitivity_out_of_range": {
+      "message": "Sensitivity must be between {min} and {max}."
+    },
+    "config_not_read": {
+      "message": "The AM100 configuration has not been fully read via BLE yet."
+    },
+    "sleep_data_invalid": {
+      "message": "The Sleep configuration read from the AM100 is invalid."
+    },
+    "sleep_not_confirmed": {
+      "message": "Sleep setting was not confirmed by the Acer AM100. Requested: suspended={requested_suspended}, light mode={requested_light}, sensitivity={requested_sensitivity}, display brightness={requested_light_level}, sound alerts={requested_sound}. Returned: suspended={actual_suspended}, light mode={actual_light}, sensitivity={actual_sensitivity}, display brightness={actual_light_level}, sound alerts={actual_sound}."
+    },
+    "sleep_write_failed": {
+      "message": "Unable to change the Acer AM100 automatic sleep."
+    },
+    "invalid_option": {
+      "message": "Invalid AM100 option: {option}."
+    },
+    "sensitivity_not_read": {
+      "message": "AM100 light sensitivity has not been read yet."
     }
   }
 }

@@ -88,7 +88,7 @@ def decode_advertisements(
         battery_source = "GATT Battery Level (0x2A19)"
     else:
         battery = advertised_battery
-        battery_source = "Annuncio BLE Acer (0x5211)"
+        battery_source = "Acer BLE advertisement (0x5211)"
 
     # 0x5212: TVOC (ppb), temperature/humidity encoding, IAQ.
     raw_tvoc = _u16_be(packet_5212, 2)
@@ -137,7 +137,7 @@ def decode_advertisements(
             "advertised_battery": advertised_battery,
             "battery_gatt": gatt_battery,
             "battery_source": battery_source,
-            "battery_gatt_status": previous.get("battery_gatt_status", "non ancora verificata"),
+            "battery_gatt_status": previous.get("battery_gatt_status", "not yet verified"),
             "battery_gatt_last_update": previous.get("battery_gatt_last_update"),
             "is_power_plug": is_power_plug,
             "sensor_states": {

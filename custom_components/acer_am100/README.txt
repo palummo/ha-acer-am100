@@ -36,3 +36,8 @@ Note:
 - Non sono stati aggiunti controlli per la programmazione oraria, il risparmio energetico o altre funzioni Sleep.
 - La scrittura GATT richiede che il monitor sia raggiungibile tramite il Bluetooth Proxy/adapter di Home Assistant.
 - Se il dispositivo non conferma il valore con la lettura successiva, l'entità conserva il valore letto e segnala l'errore negli attributi.
+
+Dashboard:
+- Card di esempio disponibile in dashboards/acer_am100_card.yaml nella cartella del repository (richiede il custom card "button-card" installato via HACS).
+- Imposta entity sull'IAQ del tuo AM100. Le entità "qualità dell'aria" e "fonte principale di inquinamento" vengono rilevate automaticamente dallo stesso dispositivo; se il rilevamento non funziona, impostale nelle variabili quality_entity e source_entity.
+- Gli ID entità dipendono dalla lingua e dal nome assegnato al dispositivo: sostituisci quelli di esempio con i tuoi.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from bisect import bisect_right
 from dataclasses import dataclass
+from itertools import combinations
 from math import isfinite
 from typing import Any
 
@@ -50,6 +51,17 @@ POLLUTANT_SOURCES: tuple[tuple[str, str, str], ...] = (
     ("pm10", "pm10", "PM10"),
 )
 
+_MAJOR_POLLUTANT_TOKENS = tuple(
+    "_".join(data_key for _, data_key, _ in group)
+    for size in range(1, len(POLLUTANT_SOURCES) + 1)
+    for group in combinations(POLLUTANT_SOURCES, size)
+)
+MAJOR_POLLUTANT_OPTIONS: tuple[str, ...] = (
+    "not_needed",
+    "none_above_green",
+    *_MAJOR_POLLUTANT_TOKENS,
+)
+
 
 def _pollutant_color_index(key: str, value: Any) -> int | None:
     """Return the Acer severity index for a pollutant measurement."""
@@ -78,19 +90,19 @@ def _major_pollutant_info(data: dict[str, Any]) -> dict[str, Any]:
     ):
         return {
             "state": None,
-            "fonti_inquinamento": [],
-            "numero_fonti": 0,
-            "stato_analisi": "dati_iaq_non_disponibili",
+            "pollution_sources": [],
+            "source_count": 0,
+            "analysis_status": "iaq_data_unavailable",
         }
 
-    # Acer's Buona and Moderata IAQ bands do not need a source indication.
+    # Acer's Good and Moderate IAQ bands do not need a source indication.
     if iaq <= 100:
         return {
-            "state": "Non necessaria",
-            "fonti_inquinamento": [],
-            "numero_fonti": 0,
-            "stato_analisi": "non_necessaria",
-            "soglia_iaq_minima": 101,
+            "state": "not_needed",
+            "pollution_sources": [],
+            "source_count": 0,
+            "analysis_status": "not_needed",
+            "min_iaq_threshold": 101,
         }
 
     measured: list[tuple[int, str, str, Any, dict[str, str]]] = []
@@ -101,14 +113,14 @@ def _major_pollutant_info(data: dict[str, Any]) -> dict[str, Any]:
             continue
         color = _color_attributes(key, value)
         if color is not None:
-            measured.append((severity, label, key, value, color))
+            measured.append((severity, label, data_key, value, color))
 
     if not measured:
         return {
             "state": None,
-            "fonti_inquinamento": [],
-            "numero_fonti": 0,
-            "stato_analisi": "misure_inquinanti_non_disponibili",
+            "pollution_sources": [],
+            "source_count": 0,
+            "analysis_status": "pollutant_data_unavailable",
         }
 
     worst_severity = max(item[0] for item in measured)
@@ -118,33 +130,33 @@ def _major_pollutant_info(data: dict[str, Any]) -> dict[str, Any]:
     # A green result is not reported as a pollution source, even if it is the
     # highest band among the available pollutant readings.
     if worst_severity == 0:
-        state = "Nessuna tra i parametri considerati"
+        state = "none_above_green"
         selected_labels: list[str] = []
-        status = "nessun_parametro_oltre_verde"
+        status = "no_parameter_above_green"
     else:
         selected_labels = [item[1] for item in worst_items]
-        state = " + ".join(selected_labels)
-        status = "fonte_individuata"
+        state = "_".join(item[2] for item in worst_items)
+        status = "source_identified"
 
     details = {
         item[1]: {
-            "valore": item[3],
-            "fascia": item[4]["fascia_soglia"],
-            "colore": item[4]["colore"],
-            "codice_colore": item[4]["codice_colore"],
+            "value": item[3],
+            "band": item[4]["threshold_band"],
+            "color": item[4]["color"],
+            "color_code": item[4]["color_code"],
         }
         for item in measured
     }
 
     return {
         "state": state,
-        "fonti_inquinamento": selected_labels,
-        "numero_fonti": len(selected_labels),
-        "stato_analisi": status,
-        "fascia_peggiore": worst_color_name,
-        "codice_colore": worst_color_hex,
-        "dettaglio_inquinanti": details,
-        "criterio": "Parametri nella fascia Acer più severa tra CO₂eq, TVOC, PM2.5 e PM10; in caso di parità vengono riportati tutti.",
+        "pollution_sources": selected_labels,
+        "source_count": len(selected_labels),
+        "analysis_status": status,
+        "worst_band": worst_color_name,
+        "color_code": worst_color_hex,
+        "pollutant_details": details,
+        "criterion": "Parameters in the most severe Acer band among CO₂eq, TVOC, PM2.5 and PM10; all are reported when tied.",
     }
 
 
@@ -182,10 +194,10 @@ def _color_attributes(key: str, value: Any) -> dict[str, str] | None:
         band = f"{lower}–<{upper}" if upper is not None else f">={lower}"
         color_name, color_hex = colors[index]
         return {
-            "colore": color_name,
-            "codice_colore": color_hex,
-            "fascia_soglia": band,
-            "fonte_soglia": "Risorse Acer AM100",
+            "color": color_name,
+            "color_code": color_hex,
+            "threshold_band": band,
+            "threshold_source": "Acer AM100 resources",
         }
 
     else:
@@ -193,10 +205,10 @@ def _color_attributes(key: str, value: Any) -> dict[str, str] | None:
 
     color_name, color_hex = ACER_COLORS[index]
     return {
-        "colore": color_name,
-        "codice_colore": color_hex,
-        "fascia_soglia": band,
-        "fonte_soglia": "Risorse Acer AM100",
+        "color": color_name,
+        "color_code": color_hex,
+        "threshold_band": band,
+        "threshold_source": "Acer AM100 resources",
     }
 
 
@@ -257,6 +269,7 @@ SENSORS: tuple[AM100SensorDescription, ...] = (
         key="major_pollutant",
         translation_key="major_pollutant",
         value_key="",
+        device_class=SensorDeviceClass.ENUM,
         icon="mdi:alert-decagram-outline",
     ),
     AM100SensorDescription(
@@ -394,6 +407,8 @@ class AM100Sensor(SensorEntity):
         """Return supported values for enum sensors."""
         if self.entity_description.key == "air_quality":
             return list(AIR_QUALITY_OPTIONS)
+        if self.entity_description.key == "major_pollutant":
+            return list(MAJOR_POLLUTANT_OPTIONS)
         if self.entity_description.sensor_state_key is not None:
             return list(SENSOR_STATE_OPTIONS)
         return None
@@ -429,17 +444,14 @@ class AM100Sensor(SensorEntity):
             # rewriting the same data on every sensor state update.
             attributes.update(
                 {
-                    "stati_sensori": data.get("sensor_states"),
+                    "sensor_states": data.get("sensor_states"),
                     "rssi": data.get("rssi"),
-                    "ultimo_pacchetto": data.get("last_seen"),
-                    "alimentazione_collegata": data.get("is_power_plug"),
-                    # Compatibility alias: this flag means the power plug is
-                    # connected, not necessarily that the battery is charging.
-                    "batteria_in_carica": data.get("is_power_plug"),
+                    "last_packet": data.get("last_seen"),
+                    "power_connected": data.get("is_power_plug"),
                 }
             )
         if self.entity_description.sensor_state_key is not None:
-            attributes["sensore"] = self.entity_description.sensor_state_key
+            attributes["sensor"] = self.entity_description.sensor_state_key
         if self.entity_description.key == "major_pollutant":
             attributes.update(
                 {
@@ -451,10 +463,10 @@ class AM100Sensor(SensorEntity):
         if self.entity_description.key in {"iaq", "air_quality"}:
             attributes.update(
                 {
-                    "indice_iaq": data.get("iaq"),
-                    "colore": data.get("air_quality_color_name"),
-                    "codice_colore": data.get("air_quality_color"),
-                    "fascia_iaq": data.get("air_quality_range"),
+                    "iaq_index": data.get("iaq"),
+                    "color": data.get("air_quality_color_name"),
+                    "color_code": data.get("air_quality_color"),
+                    "iaq_band": data.get("air_quality_range"),
                 }
             )
         else:
@@ -465,17 +477,17 @@ class AM100Sensor(SensorEntity):
             if quality is not None:
                 attributes.update(quality)
         if self.entity_description.key == "tvoc":
-            attributes["valore_grezzo_ppb"] = data.get("raw_tvoc")
+            attributes["raw_ppb"] = data.get("raw_tvoc")
         if self.entity_description.key == "co2":
-            attributes["tipo_misura"] = "CO2 equivalente, non CO2 misurata"
+            attributes["measurement_type"] = "CO2 equivalent, not measured CO2"
         if self.entity_description.key == "battery":
             attributes.update(
                 {
-                    "byte_batteria_grezzo": data.get("raw_battery_byte"),
-                    "percentuale_annunciata_ble": data.get("advertised_battery"),
-                    "fonte_percentuale": data.get("battery_source"),
-                    "lettura_batteria_gatt": data.get("battery_gatt_status"),
-                    "ultimo_aggiornamento_gatt": data.get("battery_gatt_last_update"),
+                    "raw_battery_byte": data.get("raw_battery_byte"),
+                    "advertised_battery_percent": data.get("advertised_battery"),
+                    "percent_source": data.get("battery_source"),
+                    "gatt_battery_status": data.get("battery_gatt_status"),
+                    "gatt_last_update": data.get("battery_gatt_last_update"),
                 }
             )
         return attributes

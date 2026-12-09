@@ -7,6 +7,7 @@ from typing import Any
 from homeassistant.components.select import SelectEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -94,16 +95,20 @@ class AM100ConfigurationSelect(SelectEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Expose the raw value and the latest GATT read status."""
         return {
-            "valore_ble": self.runtime.config.get(self._setting),
-            "stato_configurazione": self.runtime.config.get("status"),
-            "ultimo_aggiornamento": self.runtime.config.get("last_update"),
-            "errore_configurazione": self.runtime.config.get("error"),
+            "raw_value": self.runtime.config.get(self._setting),
+            "config_status": self.runtime.config.get("status"),
+            "last_update": self.runtime.config.get("last_update"),
+            "config_error": self.runtime.config.get("error"),
         }
 
     async def async_select_option(self, option: str) -> None:
         """Write the selected option and verify it by reading the device back."""
         if option not in self._option_values:
-            raise ValueError(f"Opzione AM100 non valida: {option}")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="invalid_option",
+                translation_placeholders={"option": option},
+            )
         await self.runtime.async_write_setting(
             self._setting, self._option_values[option]
         )

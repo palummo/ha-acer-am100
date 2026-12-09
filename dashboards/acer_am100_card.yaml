@@ -1,0 +1,99 @@
+# Acer Air Monitor AM100 - Home Assistant dashboard card
+#
+# Requirements: HACS custom card "button-card" (custom:button-card).
+#
+# Usage:
+# 1. Replace the `entity` below with your Acer AM100 "IAQ" sensor.
+#    Entity IDs depend on your language and the name you gave the device.
+# 2. The air-quality and pollution-source sensors are auto-detected from the
+#    same device (platform acer_am100, by translation key). If auto-detection
+#    does not work on your Home Assistant version, set `quality_entity` and
+#    `source_entity` in `variables`.
+#
+# The card shows the air-quality label and the main pollution source.
+# Icon color follows the Acer color band (attribute `color_code`).
+
+type: custom:button-card
+entity: sensor.acer_am100_iaq
+name: Acer Air Monitor
+icon: mdi:air-filter
+show_label: true
+show_state: false
+variables:
+  quality_entity: ""
+  source_entity: ""
+label: |
+  [[[
+    const registry = hass.entities;
+    const own = entity && registry ? registry[entity.entity_id] : null;
+
+    const findSibling = (translationKey) => {
+      if (!own || !own.device_id || !registry) return null;
+      const match = Object.values(registry).find(
+        (e) =>
+          e.device_id === own.device_id &&
+          e.platform === "acer_am100" &&
+          e.translation_key === translationKey
+      );
+      return match ? match.entity_id : null;
+    };
+
+    const qualityId =
+      (variables && variables.quality_entity) || findSibling("air_quality");
+    const sourceId =
+      (variables && variables.source_entity) || findSibling("major_pollutant");
+
+    const isValid = (s) =>
+      s &&
+      !["unknown", "unavailable", "none"].includes(
+        String(s.state).toLowerCase()
+      );
+
+    const quality = qualityId ? states[qualityId] : null;
+    const source = sourceId ? states[sourceId] : null;
+
+    const qualityText = isValid(quality) ? quality.state : "Not available";
+    let result = `Air quality: ${qualityText}`;
+
+    if (isValid(source)) {
+      const sources = source.attributes?.pollution_sources;
+      if (Array.isArray(sources) && sources.length) {
+        result += `\nMain source: ${sources.join(" + ")}`;
+      }
+    }
+
+    return result;
+  ]]]
+tap_action:
+  action: more-info
+styles:
+  card:
+    - background: var(--ha-card-background)
+    - border-radius: 16px
+    - padding: 14px
+    - box-shadow: none
+  grid:
+    - grid-template-areas: '"i n" "i l"'
+    - grid-template-columns: 48px 1fr
+  icon:
+    - width: 30px
+    - color: |
+        [[[
+          const valid =
+            entity && !["unknown", "unavailable"].includes(entity.state);
+          return valid
+            ? (entity.attributes?.color_code || "var(--primary-color)")
+            : "var(--secondary-text-color)";
+        ]]]
+  name:
+    - justify-self: start
+    - font-size: 15px
+    - font-weight: bold
+    - transform: translateY(5px)
+  label:
+    - justify-self: start
+    - text-align: left
+    - white-space: pre-line
+    - font-size: 12px
+    - color: var(--secondary-text-color)
+    - transform: translateY(-10px)

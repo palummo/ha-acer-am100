@@ -7,6 +7,7 @@ from typing import Any
 from homeassistant.components.switch import SwitchEntity
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.entity import EntityCategory
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
@@ -59,19 +60,22 @@ class AM100AmbientSleepSwitch(SwitchEntity):
     def extra_state_attributes(self) -> dict[str, Any]:
         """Expose the mode and raw byte for diagnostics."""
         return {
-            "modalita_luminosa_attiva": self.runtime.config.get("sleep_by_lux"),
-            "byte_modalita_ble": self.runtime.config.get("sleep_raw_mode"),
-            "sensibilita_luminosa": self.runtime.config.get("sleep_lux"),
-            "stato_configurazione": self.runtime.config.get("status"),
-            "ultimo_aggiornamento": self.runtime.config.get("last_update"),
-            "errore_configurazione": self.runtime.config.get("error"),
+            "light_mode_active": self.runtime.config.get("sleep_by_lux"),
+            "mode_byte": self.runtime.config.get("sleep_raw_mode"),
+            "light_sensitivity": self.runtime.config.get("sleep_lux"),
+            "config_status": self.runtime.config.get("status"),
+            "last_update": self.runtime.config.get("last_update"),
+            "config_error": self.runtime.config.get("error"),
         }
 
     async def async_turn_on(self, **kwargs: Any) -> None:
         """Enable automatic suspension based on the AM100 light sensor."""
         sensitivity = self.runtime.config.get("sleep_lux")
         if sensitivity is None:
-            raise ValueError("Sensibilità luminosa AM100 non ancora letta")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="sensitivity_not_read",
+            )
         await self.runtime.async_write_sleep_settings(
             True, int(sensitivity), force_light_mode=True
         )
@@ -80,7 +84,10 @@ class AM100AmbientSleepSwitch(SwitchEntity):
         """Disable automatic ambient-light suspension on the AM100."""
         sensitivity = self.runtime.config.get("sleep_lux")
         if sensitivity is None:
-            raise ValueError("Sensibilità luminosa AM100 non ancora letta")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="sensitivity_not_read",
+            )
         await self.runtime.async_write_sleep_settings(False, int(sensitivity))
 
     async def async_added_to_hass(self) -> None:

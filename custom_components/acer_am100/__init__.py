@@ -158,7 +158,7 @@ class AM100Runtime:
             "sleep_lux": None,
             "sleep_schedule": None,
             "sleep_raw_mode": None,
-            "status": "non ancora letta",
+            "status": "not yet read",
             "last_update": None,
             "raw": None,
         }
@@ -185,7 +185,7 @@ class AM100Runtime:
         elif self.data.get("battery_gatt") is None:
             # Keep the Acer advertisement value as a clearly-labelled fallback.
             self.data["battery"] = self.data.get("advertised_battery")
-            self.data["battery_source"] = "Annuncio BLE Acer (0x5211)"
+            self.data["battery_source"] = "Acer BLE advertisement (0x5211)"
         self._notify_listeners()
 
     @callback
@@ -203,8 +203,8 @@ class AM100Runtime:
         """Decode the two settings from the Acer configuration response."""
         if len(raw) < CONFIG_READ_MIN_LENGTH:
             self.set_config_status(
-                f"risposta troppo corta ({len(raw)} byte)",
-                "La risposta BLE non contiene tutti i campi previsti dall'app Acer",
+                f"response too short ({len(raw)} bytes)",
+                "The BLE response does not contain all fields expected by the Acer app",
             )
             return False
 
@@ -265,7 +265,11 @@ class AM100Runtime:
     async def async_write_setting(self, setting: str, value: int) -> None:
         """Write one Acer setting and verify it by reading the configuration."""
         if setting not in CONFIG_COMMANDS:
-            raise HomeAssistantError(f"Impostazione AM100 non supportata: {setting}")
+            raise HomeAssistantError(
+                translation_domain=DOMAIN,
+                translation_key="setting_not_supported",
+                translation_placeholders={"setting": setting},
+            )
 
         command = CONFIG_COMMANDS[setting]
         value_offset = CONFIG_VALUE_OFFSETS[setting]
@@ -281,11 +285,12 @@ class AM100Runtime:
             )
             if ble_device is None:
                 self.set_config_status(
-                    "dispositivo BLE non raggiungibile",
-                    "Home Assistant non ha un dispositivo BLE connesso per questo indirizzo",
+                    "BLE device unreachable",
+                    "Home Assistant has no connected BLE device for this address",
                 )
                 raise HomeAssistantError(
-                    "Acer AM100 non raggiungibile tramite Bluetooth"
+                    translation_domain=DOMAIN,
+                    translation_key="device_unreachable",
                 )
 
             client = None
@@ -304,27 +309,36 @@ class AM100Runtime:
                 raw = await client.read_gatt_char(CONFIG_CHARACTERISTIC_UUID)
                 if not self.update_config_from_ble(raw):
                     raise HomeAssistantError(
-                        "L'AM100 ha restituito una risposta di configurazione incompleta"
+                        translation_domain=DOMAIN,
+                        translation_key="config_response_incomplete",
                     )
 
                 actual = self.config.get(setting)
                 if actual != value:
                     message = (
-                        f"Valore richiesto {value}, ma il monitor ha restituito {actual}"
+                        f"Requested {value}, but the monitor returned {actual}"
                     )
-                    self.set_config_status("verifica scrittura non riuscita", message)
+                    self.set_config_status("write verification failed", message)
                     raise HomeAssistantError(
-                        f"Impostazione non confermata dall'Acer AM100: {message}"
+                        translation_domain=DOMAIN,
+                        translation_key="setting_not_confirmed",
+                        translation_placeholders={
+                            "setting": setting,
+                            "requested": value,
+                            "actual": actual,
+                        },
                     )
             except HomeAssistantError:
                 raise
             except Exception as err:  # noqa: BLE001 - BLE backend errors vary
                 self.set_config_status(
-                    "errore durante la scrittura o la lettura",
+                    "error during write or read",
                     f"{type(err).__name__}: {err}",
                 )
                 raise HomeAssistantError(
-                    f"Impossibile modificare l'impostazione {setting} dell'Acer AM100"
+                    translation_domain=DOMAIN,
+                    translation_key="setting_write_failed",
+                    translation_placeholders={"setting": setting},
                 ) from err
             finally:
                 if client is not None:
@@ -343,7 +357,12 @@ class AM100Runtime:
         """Write ambient-light sleep settings and verify the monitor read-back."""
         if not SLEEP_LUX_MIN <= int(sensitivity) <= SLEEP_LUX_MAX:
             raise HomeAssistantError(
-                f"La sensibilità deve essere compresa tra {SLEEP_LUX_MIN} e {SLEEP_LUX_MAX}"
+                translation_domain=DOMAIN,
+                translation_key="sensitivity_out_of_range",
+                translation_placeholders={
+                    "min": SLEEP_LUX_MIN,
+                    "max": SLEEP_LUX_MAX,
+                },
             )
 
         schedule = self.config.get("sleep_schedule")
@@ -356,7 +375,8 @@ class AM100Runtime:
             or sound_notification is None
         ):
             raise HomeAssistantError(
-                "La configurazione dell'AM100 non è ancora stata letta completamente via BLE"
+                translation_domain=DOMAIN,
+                translation_key="config_not_read",
             )
 
         existing_mode = int(self.config.get("sleep_raw_mode") or 0)
@@ -378,7 +398,8 @@ class AM100Runtime:
             )
         except (TypeError, ValueError) as err:
             raise HomeAssistantError(
-                "I dati di configurazione Sleep letti dall'AM100 non sono validi"
+                translation_domain=DOMAIN,
+                translation_key="sleep_data_invalid",
             ) from err
 
         async with self.gatt_lock:
@@ -387,11 +408,12 @@ class AM100Runtime:
             )
             if ble_device is None:
                 self.set_config_status(
-                    "dispositivo BLE non raggiungibile",
-                    "Home Assistant non ha un dispositivo BLE connesso per questo indirizzo",
+                    "BLE device unreachable",
+                    "Home Assistant has no connected BLE device for this address",
                 )
                 raise HomeAssistantError(
-                    "Acer AM100 non raggiungibile tramite Bluetooth"
+                    translation_domain=DOMAIN,
+                    translation_key="device_unreachable",
                 )
 
             client = None
@@ -409,7 +431,8 @@ class AM100Runtime:
                 raw = await client.read_gatt_char(CONFIG_CHARACTERISTIC_UUID)
                 if not self.update_config_from_ble(raw):
                     raise HomeAssistantError(
-                        "L'AM100 ha restituito una risposta di configurazione incompleta"
+                        translation_domain=DOMAIN,
+                        translation_key="config_response_incomplete",
                     )
 
                 actual_enabled = self.config.get("sleep_enabled")
@@ -425,29 +448,43 @@ class AM100Runtime:
                     or actual_sound_notification != int(sound_notification)
                 ):
                     message = (
-                        "Il monitor ha restituito "
-                        f"sospensione={actual_enabled}, modalità luce={actual_by_lux}, "
-                        f"sensibilità={actual_sensitivity}, "
-                        f"luminosità_display={actual_light_level}, "
-                        f"avvisi_sonori={actual_sound_notification}; richiesto "
-                        f"sospensione={bool(enabled)}, modalità luce={target_by_lux}, "
-                        f"sensibilità={int(sensitivity)}, "
-                        f"luminosità_display={int(light_level)}, "
-                        f"avvisi_sonori={int(sound_notification)}"
+                        "Monitor returned "
+                        f"suspended={actual_enabled}, light_mode={actual_by_lux}, "
+                        f"sensitivity={actual_sensitivity}, "
+                        f"display_brightness={actual_light_level}, "
+                        f"sound_alerts={actual_sound_notification}; requested "
+                        f"suspended={bool(enabled)}, light_mode={target_by_lux}, "
+                        f"sensitivity={int(sensitivity)}, "
+                        f"display_brightness={int(light_level)}, "
+                        f"sound_alerts={int(sound_notification)}"
                     )
-                    self.set_config_status("verifica sospensione non riuscita", message)
+                    self.set_config_status("sleep verification failed", message)
                     raise HomeAssistantError(
-                        f"Impostazione sospensione non confermata dall'Acer AM100: {message}"
+                        translation_domain=DOMAIN,
+                        translation_key="sleep_not_confirmed",
+                        translation_placeholders={
+                            "requested_suspended": bool(enabled),
+                            "actual_suspended": actual_enabled,
+                            "requested_light": target_by_lux,
+                            "actual_light": actual_by_lux,
+                            "requested_sensitivity": int(sensitivity),
+                            "actual_sensitivity": actual_sensitivity,
+                            "requested_light_level": int(light_level),
+                            "actual_light_level": actual_light_level,
+                            "requested_sound": int(sound_notification),
+                            "actual_sound": actual_sound_notification,
+                        },
                     )
             except HomeAssistantError:
                 raise
             except Exception as err:  # noqa: BLE001 - BLE backend errors vary
                 self.set_config_status(
-                    "errore durante la scrittura o la lettura della sospensione",
+                    "error during sleep write or read",
                     f"{type(err).__name__}: {err}",
                 )
                 raise HomeAssistantError(
-                    "Impossibile modificare la sospensione automatica dell'Acer AM100"
+                    translation_domain=DOMAIN,
+                    translation_key="sleep_write_failed",
                 ) from err
             finally:
                 if client is not None:
@@ -487,10 +524,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 hass, address, connectable=True
             )
             if ble_device is None:
-                runtime.set_gatt_battery(None, "dispositivo BLE non raggiungibile")
+                runtime.set_gatt_battery(None, "BLE device unreachable")
                 runtime.set_config_status(
-                    "dispositivo BLE non raggiungibile",
-                    "Impossibile leggere la caratteristica di configurazione",
+                    "BLE device unreachable",
+                    "Unable to read the configuration characteristic",
                 )
                 return
 
@@ -504,10 +541,10 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 )
             except Exception as err:  # noqa: BLE001 - backend errors vary
                 runtime.set_gatt_battery(
-                    None, f"connessione GATT non riuscita: {type(err).__name__}"
+                    None, f"GATT connection failed: {type(err).__name__}"
                 )
                 runtime.set_config_status(
-                    "connessione GATT non riuscita",
+                    "GATT connection failed",
                     f"{type(err).__name__}: {err}",
                 )
                 return
@@ -535,14 +572,14 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                 except BleakCharacteristicNotFoundError:
                     runtime.set_gatt_battery(
                         None,
-                        "servizio/caratteristica batteria GATT non esposti (0x180F/0x2A19)",
+                        "GATT battery service/characteristic not exposed (0x180F/0x2A19)",
                     )
                     _LOGGER.debug(
                         "AM100 does not expose the standard GATT Battery Level"
                     )
                 except Exception as err:  # noqa: BLE001
                     runtime.set_gatt_battery(
-                        None, f"lettura GATT non riuscita: {type(err).__name__}"
+                        None, f"GATT read failed: {type(err).__name__}"
                     )
                     _LOGGER.debug("Unable to read AM100 GATT battery: %s", err)
 
@@ -557,12 +594,12 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
                         )
                 except BleakCharacteristicNotFoundError:
                     runtime.set_config_status(
-                        "caratteristica di configurazione non disponibile",
-                        "Sensor_Config_UUID non esposta dal dispositivo",
+                        "configuration characteristic not available",
+                        "Sensor_Config_UUID not exposed by the device",
                     )
                 except Exception as err:  # noqa: BLE001
                     runtime.set_config_status(
-                        "lettura configurazione non riuscita",
+                        "configuration read failed",
                         f"{type(err).__name__}: {err}",
                     )
                     _LOGGER.debug("Unable to read AM100 configuration: %s", err)
