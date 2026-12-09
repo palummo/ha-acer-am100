@@ -1,0 +1,159 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Acer Air Monitor AM100",
+        "description": "Inserisci il MAC Bluetooth del sensore (il valore mostrato è un segnaposto da sostituire).",
+        "data": {
+          "address": "Indirizzo MAC Bluetooth"
+        }
+      }
+    },
+    "error": {
+      "invalid_address": "Indirizzo MAC non valido"
+    },
+    "abort": {
+      "already_configured": "Questo Acer AM100 è già configurato"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Intervallo di aggiornamento",
+        "description": "Intervallo minimo tra gli aggiornamenti pubblicati in Home Assistant: 5, 10, 30 o 60 secondi. Non modifica la frequenza BLE del dispositivo.",
+        "data": {
+          "min_update_interval": "Intervallo minimo (secondi)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "co2": {
+        "name": "Anidride carbonica equivalente"
+      },
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "pm10": {
+        "name": "PM10"
+      },
+      "tvoc": {
+        "name": "Parti di COV"
+      },
+      "iaq": {
+        "name": "IAQ"
+      },
+      "air_quality": {
+        "name": "Qualità dell'aria",
+        "state": {
+          "Buona": "Buona",
+          "Moderata": "Moderata",
+          "Insalubre per gruppi sensibili": "Insalubre per gruppi sensibili",
+          "Insalubre": "Insalubre",
+          "Molto insalubre": "Molto insalubre"
+        }
+      },
+      "major_pollutant": {
+        "name": "Fonte principale di inquinamento"
+      },
+      "temperature": {
+        "name": "Temperatura"
+      },
+      "humidity": {
+        "name": "Umidità"
+      },
+      "illuminance": {
+        "name": "Illuminamento"
+      },
+      "last_update": {
+        "name": "Ultimo aggiornamento"
+      },
+      "battery": {
+        "name": "Batteria"
+      },
+      "co2_state": {
+        "name": "Stato sensore CO2eq",
+        "state": {
+          "SENSOR_OFF": "Spento",
+          "WARNING_UP": "In avvio",
+          "SENSOR_FAIL": "Guasto sensore",
+          "SENSOR_READY": "Pronto"
+        }
+      },
+      "pm25_state": {
+        "name": "Stato sensore PM2.5",
+        "state": {
+          "SENSOR_OFF": "Spento",
+          "WARNING_UP": "In avvio",
+          "SENSOR_FAIL": "Guasto sensore",
+          "SENSOR_READY": "Pronto"
+        }
+      },
+      "pm10_state": {
+        "name": "Stato sensore PM10",
+        "state": {
+          "SENSOR_OFF": "Spento",
+          "WARNING_UP": "In avvio",
+          "SENSOR_FAIL": "Guasto sensore",
+          "SENSOR_READY": "Pronto"
+        }
+      },
+      "tvoc_state": {
+        "name": "Stato sensore TVOC",
+        "state": {
+          "SENSOR_OFF": "Spento",
+          "WARNING_UP": "In avvio",
+          "SENSOR_FAIL": "Guasto sensore",
+          "SENSOR_READY": "Pronto"
+        }
+      },
+      "temperature_state": {
+        "name": "Stato sensore temperatura",
+        "state": {
+          "SENSOR_OFF": "Spento",
+          "WARNING_UP": "In avvio",
+          "SENSOR_FAIL": "Guasto sensore",
+          "SENSOR_READY": "Pronto"
+        }
+      },
+      "humidity_state": {
+        "name": "Stato sensore umidità",
+        "state": {
+          "SENSOR_OFF": "Spento",
+          "WARNING_UP": "In avvio",
+          "SENSOR_FAIL": "Guasto sensore",
+          "SENSOR_READY": "Pronto"
+        }
+      }
+    },
+    "select": {
+      "light_level": {
+        "name": "Luminosità display",
+        "state": {
+          "Alta intensità": "Alta intensità",
+          "Bassa intensità": "Bassa intensità",
+          "Spenta": "Spenta"
+        }
+      },
+      "sound_notification": {
+        "name": "Avvisi sonori",
+        "state": {
+          "Muto": "Muto",
+          "Insalubre (rosso)": "Insalubre (rosso)",
+          "Molto insalubre (viola)": "Molto insalubre (viola)"
+        }
+      }
+    },
+    "switch": {
+      "sleep_ambient_light": {
+        "name": "Sospensione automatica al buio"
+      }
+    },
+    "number": {
+      "sleep_light_sensitivity": {
+        "name": "Sensibilità luminosa sospensione"
+      }
+    }
+  }
+}

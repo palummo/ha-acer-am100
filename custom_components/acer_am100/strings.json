@@ -1,0 +1,159 @@
+{
+  "config": {
+    "step": {
+      "user": {
+        "title": "Acer Air Monitor AM100",
+        "description": "Enter the Bluetooth MAC address of the sensor.",
+        "data": {
+          "address": "Bluetooth MAC address"
+        }
+      }
+    },
+    "error": {
+      "invalid_address": "Invalid MAC address"
+    },
+    "abort": {
+      "already_configured": "This Acer AM100 is already configured"
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Update interval",
+        "description": "Minimum interval between updates published in Home Assistant: 5, 10, 30 or 60 seconds. Does not change the BLE frequency of the device.",
+        "data": {
+          "min_update_interval": "Minimum interval (seconds)"
+        }
+      }
+    }
+  },
+  "entity": {
+    "sensor": {
+      "co2": {
+        "name": "CO2 equivalent"
+      },
+      "pm25": {
+        "name": "PM2.5"
+      },
+      "pm10": {
+        "name": "PM10"
+      },
+      "tvoc": {
+        "name": "VOC parts"
+      },
+      "iaq": {
+        "name": "IAQ"
+      },
+      "air_quality": {
+        "name": "Air quality",
+        "state": {
+          "Buona": "Good",
+          "Moderata": "Moderate",
+          "Insalubre per gruppi sensibili": "Unhealthy for sensitive groups",
+          "Insalubre": "Unhealthy",
+          "Molto insalubre": "Very unhealthy"
+        }
+      },
+      "major_pollutant": {
+        "name": "Main pollution source"
+      },
+      "temperature": {
+        "name": "Temperature"
+      },
+      "humidity": {
+        "name": "Humidity"
+      },
+      "illuminance": {
+        "name": "Illuminance"
+      },
+      "last_update": {
+        "name": "Last update"
+      },
+      "battery": {
+        "name": "Battery"
+      },
+      "co2_state": {
+        "name": "CO2eq sensor status",
+        "state": {
+          "SENSOR_OFF": "Off",
+          "WARNING_UP": "Warming up",
+          "SENSOR_FAIL": "Sensor failure",
+          "SENSOR_READY": "Ready"
+        }
+      },
+      "pm25_state": {
+        "name": "PM2.5 sensor status",
+        "state": {
+          "SENSOR_OFF": "Off",
+          "WARNING_UP": "Warming up",
+          "SENSOR_FAIL": "Sensor failure",
+          "SENSOR_READY": "Ready"
+        }
+      },
+      "pm10_state": {
+        "name": "PM10 sensor status",
+        "state": {
+          "SENSOR_OFF": "Off",
+          "WARNING_UP": "Warming up",
+          "SENSOR_FAIL": "Sensor failure",
+          "SENSOR_READY": "Ready"
+        }
+      },
+      "tvoc_state": {
+        "name": "TVOC sensor status",
+        "state": {
+          "SENSOR_OFF": "Off",
+          "WARNING_UP": "Warming up",
+          "SENSOR_FAIL": "Sensor failure",
+          "SENSOR_READY": "Ready"
+        }
+      },
+      "temperature_state": {
+        "name": "Temperature sensor status",
+        "state": {
+          "SENSOR_OFF": "Off",
+          "WARNING_UP": "Warming up",
+          "SENSOR_FAIL": "Sensor failure",
+          "SENSOR_READY": "Ready"
+        }
+      },
+      "humidity_state": {
+        "name": "Humidity sensor status",
+        "state": {
+          "SENSOR_OFF": "Off",
+          "WARNING_UP": "Warming up",
+          "SENSOR_FAIL": "Sensor failure",
+          "SENSOR_READY": "Ready"
+        }
+      }
+    },
+    "select": {
+      "light_level": {
+        "name": "Display brightness",
+        "state": {
+          "Alta intensità": "High intensity",
+          "Bassa intensità": "Low intensity",
+          "Spenta": "Off"
+        }
+      },
+      "sound_notification": {
+        "name": "Sound alerts",
+        "state": {
+          "Muto": "Mute",
+          "Insalubre (rosso)": "Unhealthy (red)",
+          "Molto insalubre (viola)": "Very unhealthy (purple)"
+        }
+      }
+    },
+    "switch": {
+      "sleep_ambient_light": {
+        "name": "Auto sleep in the dark"
+      }
+    },
+    "number": {
+      "sleep_light_sensitivity": {
+        "name": "Sleep light sensitivity"
+      }
+    }
+  }
+}
