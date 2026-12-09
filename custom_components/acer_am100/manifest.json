@@ -7,6 +7,9 @@
       "connectable": true
     }
   ],
+  "categories": [
+    "sensors.air_quality"
+  ],
   "codeowners": [
     "@palummo"
   ],
