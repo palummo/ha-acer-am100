@@ -47,11 +47,11 @@
       "air_quality": {
         "name": "Air quality",
         "state": {
-          "Good": "Good",
-          "Moderate": "Moderate",
-          "Unhealthy for sensitive groups": "Unhealthy for sensitive groups",
-          "Unhealthy": "Unhealthy",
-          "Very unhealthy": "Very unhealthy"
+          "good": "Good",
+          "moderate": "Moderate",
+          "unhealthy_sensitive": "Unhealthy for sensitive groups",
+          "unhealthy": "Unhealthy",
+          "very_unhealthy": "Very unhealthy"
         }
       },
       "major_pollutant": {
@@ -94,55 +94,55 @@
       "co2_state": {
         "name": "CO2eq sensor status",
         "state": {
-          "SENSOR_OFF": "Off",
-          "WARNING_UP": "Warming up",
-          "SENSOR_FAIL": "Sensor failure",
-          "SENSOR_READY": "Ready"
+          "off": "Off",
+          "warming_up": "Warming up",
+          "failed": "Sensor failure",
+          "ready": "Ready"
         }
       },
       "pm25_state": {
         "name": "PM2.5 sensor status",
         "state": {
-          "SENSOR_OFF": "Off",
-          "WARNING_UP": "Warming up",
-          "SENSOR_FAIL": "Sensor failure",
-          "SENSOR_READY": "Ready"
+          "off": "Off",
+          "warming_up": "Warming up",
+          "failed": "Sensor failure",
+          "ready": "Ready"
         }
       },
       "pm10_state": {
         "name": "PM10 sensor status",
         "state": {
-          "SENSOR_OFF": "Off",
-          "WARNING_UP": "Warming up",
-          "SENSOR_FAIL": "Sensor failure",
-          "SENSOR_READY": "Ready"
+          "off": "Off",
+          "warming_up": "Warming up",
+          "failed": "Sensor failure",
+          "ready": "Ready"
         }
       },
       "tvoc_state": {
         "name": "TVOC sensor status",
         "state": {
-          "SENSOR_OFF": "Off",
-          "WARNING_UP": "Warming up",
-          "SENSOR_FAIL": "Sensor failure",
-          "SENSOR_READY": "Ready"
+          "off": "Off",
+          "warming_up": "Warming up",
+          "failed": "Sensor failure",
+          "ready": "Ready"
         }
       },
       "temperature_state": {
         "name": "Temperature sensor status",
         "state": {
-          "SENSOR_OFF": "Off",
-          "WARNING_UP": "Warming up",
-          "SENSOR_FAIL": "Sensor failure",
-          "SENSOR_READY": "Ready"
+          "off": "Off",
+          "warming_up": "Warming up",
+          "failed": "Sensor failure",
+          "ready": "Ready"
         }
       },
       "humidity_state": {
         "name": "Humidity sensor status",
         "state": {
-          "SENSOR_OFF": "Off",
-          "WARNING_UP": "Warming up",
-          "SENSOR_FAIL": "Sensor failure",
-          "SENSOR_READY": "Ready"
+          "off": "Off",
+          "warming_up": "Warming up",
+          "failed": "Sensor failure",
+          "ready": "Ready"
         }
       }
     },
@@ -150,17 +150,17 @@
       "light_level": {
         "name": "Display brightness",
         "state": {
-          "Alta intensità": "High intensity",
-          "Bassa intensità": "Low intensity",
-          "Spenta": "Off"
+          "high_intensity": "High intensity",
+          "low_intensity": "Low intensity",
+          "off": "Off"
         }
       },
       "sound_notification": {
         "name": "Sound alerts",
         "state": {
-          "Muto": "Mute",
-          "Insalubre (rosso)": "Unhealthy (red)",
-          "Molto insalubre (viola)": "Very unhealthy (purple)"
+          "mute": "Mute",
+          "very_unhealthy": "Very unhealthy (purple)",
+          "unhealthy": "Unhealthy (red)"
         }
       }
     },

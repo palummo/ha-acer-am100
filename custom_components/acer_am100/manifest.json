@@ -1,22 +1,22 @@
 {
   "domain": "acer_am100",
   "name": "Acer Air Monitor AM100 (BLE)",
-  "version": "0.4.2",
-  "config_flow": true,
-  "integration_type": "device",
-  "documentation": "https://github.com/palummo/ha-acer-am100#readme",
-  "dependencies": [
-    "bluetooth_adapters"
-  ],
-  "iot_class": "local_push",
   "bluetooth": [
     {
       "local_name": "AM100",
       "connectable": true
     }
   ],
-  "issue_tracker": "https://github.com/palummo/ha-acer-am100/issues",
   "codeowners": [
     "@palummo"
-  ]
+  ],
+  "config_flow": true,
+  "dependencies": [
+    "bluetooth_adapters"
+  ],
+  "documentation": "https://github.com/palummo/ha-acer-am100#readme",
+  "integration_type": "device",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/palummo/ha-acer-am100/issues",
+  "version": "0.4.2"
 }

@@ -41,10 +41,10 @@ CONFIG_VALUE_OFFSETS: Final = {
 }
 
 SENSOR_STATE_NAMES = {
-    0: "SENSOR_OFF",
-    1: "WARNING_UP",
-    2: "SENSOR_FAIL",
-    3: "SENSOR_READY",
+    0: "off",
+    1: "warming_up",
+    2: "failed",
+    3: "ready",
 }
 SENSOR_STATE_OPTIONS: Final = tuple(SENSOR_STATE_NAMES.values())
 
@@ -60,11 +60,11 @@ ACER_COLORS: Final = (
 
 # IAQ app palette has a sixth entry that repeats the last (purple) color.
 IAQ_BANDS = (
-    (0, 50, "Good", "Green", "#5ECE24"),
-    (51, 100, "Moderate", "Yellow", "#E3C000"),
-    (101, 150, "Unhealthy for sensitive groups", "Orange", "#DB8D00"),
-    (151, 200, "Unhealthy", "Red", "#E02C1E"),
-    (201, None, "Very unhealthy", "Purple", "#7C008F"),
+    (0, 50, "good", "Green", "#5ECE24"),
+    (51, 100, "moderate", "Yellow", "#E3C000"),
+    (101, 150, "unhealthy_sensitive", "Orange", "#DB8D00"),
+    (151, 200, "unhealthy", "Red", "#E02C1E"),
+    (201, None, "very_unhealthy", "Purple", "#7C008F"),
 )
 
 # Acer standard_value_co2eq / standard_value_voc / standard_value_pm25 /

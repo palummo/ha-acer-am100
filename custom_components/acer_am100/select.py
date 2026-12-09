@@ -16,15 +16,15 @@ from .const import CONF_ADDRESS, DOMAIN
 
 
 LIGHT_OPTIONS: dict[str, int] = {
-    "Alta intensità": 10,
-    "Bassa intensità": 6,
-    "Spenta": 0,
+    "high_intensity": 10,
+    "low_intensity": 6,
+    "off": 0,
 }
 
 SOUND_OPTIONS: dict[str, int] = {
-    "Muto": 0,
-    "Molto insalubre (viola)": 2,
-    "Insalubre (rosso)": 1,
+    "mute": 0,
+    "very_unhealthy": 2,
+    "unhealthy": 1,
 }
 
 

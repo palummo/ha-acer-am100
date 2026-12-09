@@ -52,7 +52,17 @@ label: |
     const quality = qualityId ? states[qualityId] : null;
     const source = sourceId ? states[sourceId] : null;
 
-    const qualityText = isValid(quality) ? quality.state : "Not available";
+    const qualityLabels = {
+      good: "Good",
+      moderate: "Moderate",
+      unhealthy_sensitive: "Unhealthy for sensitive groups",
+      unhealthy: "Unhealthy",
+      very_unhealthy: "Very unhealthy",
+    };
+
+    const qualityText = isValid(quality)
+      ? (qualityLabels[quality.state] || quality.state)
+      : "Not available";
     let result = `Air quality: ${qualityText}`;
 
     if (isValid(source)) {
