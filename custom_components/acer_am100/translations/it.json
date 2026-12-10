@@ -30,7 +30,7 @@
   "entity": {
     "sensor": {
       "co2": {
-        "name": "Anidride carbonica equivalente"
+        "name": "CO₂eq"
       },
       "pm25": {
         "name": "PM2.5"
@@ -39,7 +39,7 @@
         "name": "PM10"
       },
       "tvoc": {
-        "name": "Parti di COV"
+        "name": "TVOC"
       },
       "iaq": {
         "name": "IAQ"
@@ -55,9 +55,9 @@
         }
       },
       "major_pollutant": {
-        "name": "Fonte principale di inquinamento",
+        "name": "Fonte inquinamento",
         "state": {
-          "not_needed": "Non necessaria",
+          "not_needed": "Non presente",
           "none_above_green": "Nessuna tra i parametri considerati",
           "co2eq": "CO₂eq",
           "tvoc": "TVOC",
@@ -83,7 +83,7 @@
         "name": "Umidità"
       },
       "illuminance": {
-        "name": "Illuminamento"
+        "name": "Luminosità"
       },
       "last_update": {
         "name": "Ultimo aggiornamento"
@@ -92,7 +92,7 @@
         "name": "Batteria"
       },
       "co2_state": {
-        "name": "Stato sensore CO2eq",
+        "name": "Stato CO₂eq",
         "state": {
           "off": "Spento",
           "warming_up": "In avvio",
@@ -101,7 +101,7 @@
         }
       },
       "pm25_state": {
-        "name": "Stato sensore PM2.5",
+        "name": "Stato PM2.5",
         "state": {
           "off": "Spento",
           "warming_up": "In avvio",
@@ -110,7 +110,7 @@
         }
       },
       "pm10_state": {
-        "name": "Stato sensore PM10",
+        "name": "Stato PM10",
         "state": {
           "off": "Spento",
           "warming_up": "In avvio",
@@ -119,7 +119,7 @@
         }
       },
       "tvoc_state": {
-        "name": "Stato sensore TVOC",
+        "name": "Stato TVOC",
         "state": {
           "off": "Spento",
           "warming_up": "In avvio",
@@ -128,7 +128,7 @@
         }
       },
       "temperature_state": {
-        "name": "Stato sensore temperatura",
+        "name": "Stato temperatura",
         "state": {
           "off": "Spento",
           "warming_up": "In avvio",
@@ -137,7 +137,7 @@
         }
       },
       "humidity_state": {
-        "name": "Stato sensore umidità",
+        "name": "Stato umidità",
         "state": {
           "off": "Spento",
           "warming_up": "In avvio",
@@ -159,19 +159,19 @@
         "name": "Avvisi sonori",
         "state": {
           "mute": "Muto",
-          "very_unhealthy": "Molto insalubre (viola)",
-          "unhealthy": "Insalubre (rosso)"
+          "very_unhealthy": "Molto insalubre",
+          "unhealthy": "Insalubre"
         }
       }
     },
     "switch": {
       "sleep_ambient_light": {
-        "name": "Sospensione automatica al buio"
+        "name": "Sospensione al buio"
       }
     },
     "number": {
       "sleep_light_sensitivity": {
-        "name": "Sensibilità luminosa sospensione"
+        "name": "Sensibilità luce"
       }
     }
   },

@@ -83,12 +83,21 @@ Entity states are translated into **English** and **Italian**. Additional metada
 
 ---
 
-## Lovelace Dashboard Card
+## Example Dashboard Layout
 
-An example dashboard card is included in [`dashboards/acer_am100_card.yaml`](dashboards/acer_am100_card.yaml).
+An example dashboard layout (`vertical-stack` with `grid` and `button-card` elements) is available in [`dashboards/acer_am100_card.yaml`](dashboards/acer_am100_card.yaml).
 
-- Requires the custom [`button-card`](https://github.com/custom-cards/button-card) frontend integration.
-- Simply point the card configuration to your main air quality sensor entity; all related entities are detected automatically.
+### Requirements
+- Custom [`button-card`](https://github.com/custom-cards/button-card) frontend integration installed via HACS (*Frontend*).
+
+### How to use it
+- Make sure your `acer_am100` integration is set up and entities are available.
+- Open your Home Assistant dashboard, select **Edit dashboard** → **Add card** → **Manual**, and paste the YAML from [`dashboards/acer_am100_card.yaml`](dashboards/acer_am100_card.yaml).
+- Adjust the entity IDs if your device or entities use different names (for example, if you renamed the device or use a different Home Assistant language).
+- Air quality and main pollution source sensors are auto-detected from the same device when `quality_entity` and `source_entity` are left empty; if auto-detection does not match your setup, set them manually under `variables` on the header card.
+
+### Preview
+![Example Dashboard Layout](docs/dashboard-layout.png)
 
 ---
 

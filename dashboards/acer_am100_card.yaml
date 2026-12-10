@@ -1,109 +1,487 @@
-# Acer Air Monitor AM100 - Home Assistant dashboard card
+# Acer Air Monitor AM100 - Home Assistant dashboard layout example
 #
-# Requirements: HACS custom card "button-card" (custom:button-card).
+# Structure: vertical-stack combining a header card, 2-column sensor grids,
+# and a device battery card.
+#
+# Requirements: HACS custom frontend card "button-card" (custom:button-card).
 #
 # Usage:
-# 1. Replace the `entity` below with your Acer AM100 "IAQ" sensor.
-#    Entity IDs depend on your language and the name you gave the device.
-# 2. The air-quality and pollution-source sensors are auto-detected from the
-#    same device (platform acer_am100, by translation key). If auto-detection
-#    does not work on your Home Assistant version, set `quality_entity` and
-#    `source_entity` in `variables`.
+# 1. Paste this YAML into a Manual card on your Home Assistant dashboard.
+# 2. Update entity IDs if your device or Home Assistant language uses
+#    different names.
+# 3. Air quality and main pollution source are auto-detected from the same
+#    device (platform acer_am100) when `quality_entity` and `source_entity`
+#    are left empty; set them manually under `variables` if needed.
 #
-# The card shows the air-quality label and the main pollution source.
-# Icon color follows the Acer color band (attribute `color_code`).
+# Automatically adapts labels and status text between Italian (IT) and English
+# (EN) based on the Home Assistant user language (`hass.locale.language`).
 
-type: custom:button-card
-entity: sensor.acer_am100_iaq
-name: Acer Air Monitor
-icon: mdi:air-filter
-show_label: true
-show_state: false
-variables:
-  quality_entity: ""
-  source_entity: ""
-label: |
-  [[[
-    const registry = hass.entities;
-    const own = entity && registry ? registry[entity.entity_id] : null;
+type: vertical-stack
+cards:
+  - type: custom:button-card
+    entity: sensor.acer_am100_iaq
+    name: Acer Air Monitor
+    icon: mdi:air-filter
+    show_label: true
+    show_state: false
+    variables:
+      prefix: acer_am100
+      quality_entity: ""
+      source_entity: ""
+      co2_entity: ""
+      pm25_entity: ""
+      pm10_entity: ""
+      tvoc_entity: ""
+      illuminance_entity: ""
+      temperature_entity: ""
+      humidity_entity: ""
+      battery_entity: ""
+    label: |
+      [[[
+        try {
+          const isIt = (hass?.locale?.language || "en").toLowerCase().startsWith("it");
+          const t = isIt
+            ? {
+                airQuality: "Qualità dell'aria",
+                mainSource: "Fonte inquinamento",
+                notAvailable: "Non disponibile",
+                states: {
+                  good: "Buona",
+                  moderate: "Moderata",
+                  unhealthy_sensitive: "Insalubre per gruppi sensibili",
+                  unhealthy: "Insalubre",
+                  very_unhealthy: "Molto insalubre",
+                },
+              }
+            : {
+                airQuality: "Air quality",
+                mainSource: "Main source",
+                notAvailable: "Not available",
+                states: {
+                  good: "Good",
+                  moderate: "Moderate",
+                  unhealthy_sensitive: "Unhealthy for sensitive groups",
+                  unhealthy: "Unhealthy",
+                  very_unhealthy: "Very unhealthy",
+                },
+              };
 
-    const findSibling = (translationKey) => {
-      if (!own || !own.device_id || !registry) return null;
-      const match = Object.values(registry).find(
-        (e) =>
-          e.device_id === own.device_id &&
-          e.platform === "acer_am100" &&
-          e.translation_key === translationKey
-      );
-      return match ? match.entity_id : null;
-    };
+          const findByTranslationKey = (key) => {
+            const reg = hass && hass.entities ? hass.entities : null;
+            const own = entity && reg ? reg[entity.entity_id] : null;
+            if (!own || !own.device_id || !reg) return null;
+            const found = Object.values(reg).find(
+              (e) =>
+                e.device_id === own.device_id &&
+                e.platform === "acer_am100" &&
+                e.translation_key === key
+            );
+            return found ? found.entity_id : null;
+          };
 
-    const qualityId =
-      (variables && variables.quality_entity) || findSibling("air_quality");
-    const sourceId =
-      (variables && variables.source_entity) || findSibling("major_pollutant");
+          const qId =
+            (variables && variables.quality_entity) ||
+            findByTranslationKey("air_quality");
+          const sId =
+            (variables && variables.source_entity) ||
+            findByTranslationKey("major_pollutant");
 
-    const isValid = (s) =>
-      s &&
-      !["unknown", "unavailable", "none"].includes(
-        String(s.state).toLowerCase()
-      );
+          const isValid = (stObj) => {
+            if (!stObj || stObj.state === undefined || stObj.state === null) return false;
+            const st = String(stObj.state).toLowerCase();
+            return !["unknown", "unavailable", "none", ""].includes(st);
+          };
 
-    const quality = qualityId ? states[qualityId] : null;
-    const source = sourceId ? states[sourceId] : null;
+          const q = qId && states ? states[qId] : null;
+          const s = sId && states ? states[sId] : null;
 
-    const qualityLabels = {
-      good: "Good",
-      moderate: "Moderate",
-      unhealthy_sensitive: "Unhealthy for sensitive groups",
-      unhealthy: "Unhealthy",
-      very_unhealthy: "Very unhealthy",
-    };
+          const qText = isValid(q)
+            ? (t.states[String(q.state).toLowerCase()] || String(q.state))
+            : t.notAvailable;
 
-    const qualityText = isValid(quality)
-      ? (qualityLabels[quality.state] || quality.state)
-      : "Not available";
-    let result = `Air quality: ${qualityText}`;
+          let out = `${t.airQuality}: ${qText}`;
 
-    if (isValid(source)) {
-      const sources = source.attributes?.pollution_sources;
-      if (Array.isArray(sources) && sources.length) {
-        result += `\nMain source: ${sources.join(" + ")}`;
-      }
-    }
+          if (isValid(s)) {
+            const st = String(s.state).toLowerCase();
+            const sources = s.attributes && s.attributes.pollution_sources;
+            if (Array.isArray(sources) && sources.length > 0) {
+              out += `\n${t.mainSource}: ${sources.join(" + ")}`;
+            } else if (!["not_needed", "none_above_green"].includes(st)) {
+              out += `\n${t.mainSource}: ${s.state}`;
+            }
+          }
 
-    return result;
-  ]]]
-tap_action:
-  action: more-info
-styles:
-  card:
-    - background: var(--ha-card-background)
-    - border-radius: 16px
-    - padding: 14px
-    - box-shadow: none
-  grid:
-    - grid-template-areas: '"i n" "i l"'
-    - grid-template-columns: 48px 1fr
-  icon:
-    - width: 30px
-    - color: |
-        [[[
-          const valid =
-            entity && !["unknown", "unavailable"].includes(entity.state);
-          return valid
-            ? (entity.attributes?.color_code || "var(--primary-color)")
-            : "var(--secondary-text-color)";
-        ]]]
-  name:
-    - justify-self: start
-    - font-size: 15px
-    - font-weight: bold
-    - transform: translateY(5px)
-  label:
-    - justify-self: start
-    - text-align: left
-    - white-space: pre-line
-    - font-size: 12px
-    - color: var(--secondary-text-color)
-    - transform: translateY(-10px)
+          return out;
+        } catch (e) {
+          const isIt = (hass?.locale?.language || "en").toLowerCase().startsWith("it");
+          return isIt ? "Qualità dell'aria: Non disponibile" : "Air quality: Not available";
+        }
+      ]]]
+    tap_action:
+      action: more-info
+    styles:
+      card:
+        - background: var(--ha-card-background)
+        - border-radius: 16px
+        - padding: 14px
+        - box-shadow: none
+      grid:
+        - grid-template-areas: '"i n" "i l"'
+        - grid-template-columns: 48px 1fr
+      icon:
+        - width: 30px
+        - color: |
+            [[[
+              const valid =
+                entity && !["unknown", "unavailable"].includes(String(entity.state).toLowerCase());
+              return valid
+                ? (entity.attributes?.color_code || entity.attributes?.codice_colore || "var(--primary-color)")
+                : "var(--secondary-text-color)";
+            ]]]
+      name:
+        - justify-self: start
+        - font-size: 15px
+        - font-weight: bold
+        - transform: translateY(5px)
+      label:
+        - justify-self: start
+        - text-align: left
+        - white-space: pre-line
+        - font-size: 12px
+        - color: var(--secondary-text-color)
+        - transform: translateY(-10px)
+
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: custom:button-card
+        entity: sensor.acer_am100_iaq
+        name: IAQ
+        icon: mdi:air-filter
+        show_state: true
+        state_display: |
+          [[[
+            const v = Number(entity?.state);
+            return Number.isFinite(v) ? v.toFixed(0) : "—";
+          ]]]
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - height: 82px
+            - border-radius: 14px
+            - padding: 10px
+            - box-shadow: none
+          icon:
+            - width: 21px
+            - color: var(--secondary-text-color)
+          name:
+            - font-size: 12px
+            - color: var(--secondary-text-color)
+          state:
+            - font-size: 18px
+            - font-weight: bold
+            - color: |
+                [[[
+                  return entity?.attributes?.color_code || entity?.attributes?.codice_colore || "var(--primary-text-color)";
+                ]]]
+
+      - type: custom:button-card
+        entity: sensor.acer_am100_co2
+        name: CO₂ Eq.
+        icon: mdi:molecule-co2
+        show_state: true
+        state_display: |
+          [[[
+            const v = Number(entity?.state);
+            return Number.isFinite(v) ? `${v.toFixed(0)} ppm` : "—";
+          ]]]
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - height: 82px
+            - border-radius: 14px
+            - padding: 10px
+            - box-shadow: none
+          icon:
+            - width: 21px
+            - color: var(--secondary-text-color)
+          name:
+            - font-size: 12px
+            - color: var(--secondary-text-color)
+          state:
+            - font-size: 18px
+            - font-weight: bold
+            - color: |
+                [[[
+                  return entity?.attributes?.color_code || entity?.attributes?.codice_colore || "var(--primary-text-color)";
+                ]]]
+
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: custom:button-card
+        entity: sensor.acer_am100_pm2_5
+        name: PM2.5
+        icon: mdi:blur
+        show_state: true
+        state_display: |
+          [[[
+            const v = Number(entity?.state);
+            return Number.isFinite(v) ? `${v.toFixed(0)} µg/m³` : "—";
+          ]]]
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - height: 82px
+            - border-radius: 14px
+            - padding: 10px
+            - box-shadow: none
+          icon:
+            - width: 21px
+            - color: var(--secondary-text-color)
+          name:
+            - font-size: 12px
+            - color: var(--secondary-text-color)
+          state:
+            - font-size: 18px
+            - font-weight: bold
+            - color: |
+                [[[
+                  return entity?.attributes?.color_code || entity?.attributes?.codice_colore || "var(--primary-text-color)";
+                ]]]
+
+      - type: custom:button-card
+        entity: sensor.acer_am100_pm10
+        name: PM10
+        icon: mdi:blur
+        show_state: true
+        state_display: |
+          [[[
+            const v = Number(entity?.state);
+            return Number.isFinite(v) ? `${v.toFixed(0)} µg/m³` : "—";
+          ]]]
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - height: 82px
+            - border-radius: 14px
+            - padding: 10px
+            - box-shadow: none
+          icon:
+            - width: 21px
+            - color: var(--secondary-text-color)
+          name:
+            - font-size: 12px
+            - color: var(--secondary-text-color)
+          state:
+            - font-size: 18px
+            - font-weight: bold
+            - color: |
+                [[[
+                  return entity?.attributes?.color_code || entity?.attributes?.codice_colore || "var(--primary-text-color)";
+                ]]]
+
+      - type: custom:button-card
+        entity: sensor.acer_am100_tvoc
+        name: TVOC
+        icon: mdi:flask-outline
+        show_state: true
+        state_display: |
+          [[[
+            const v = Number(entity?.state);
+            return Number.isFinite(v) ? `${v.toFixed(0)} ppb` : "—";
+          ]]]
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - height: 82px
+            - border-radius: 14px
+            - padding: 10px
+            - box-shadow: none
+          icon:
+            - width: 21px
+            - color: var(--secondary-text-color)
+          name:
+            - font-size: 12px
+            - color: var(--secondary-text-color)
+          state:
+            - font-size: 18px
+            - font-weight: bold
+            - color: |
+                [[[
+                  return entity?.attributes?.color_code || entity?.attributes?.codice_colore || "var(--primary-text-color)";
+                ]]]
+
+      - type: custom:button-card
+        entity: sensor.acer_am100_illuminamento
+        name: LUX
+        icon: mdi:sun-wireless
+        show_state: true
+        state_display: |
+          [[[
+            const v = Number(entity?.state);
+            return Number.isFinite(v) ? `${v.toFixed(0)} lx` : "—";
+          ]]]
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - height: 82px
+            - border-radius: 14px
+            - padding: 10px
+            - box-shadow: none
+          icon:
+            - width: 21px
+            - color: var(--secondary-text-color)
+          name:
+            - font-size: 12px
+            - color: var(--secondary-text-color)
+          state:
+            - font-size: 18px
+            - font-weight: bold
+            - color: var(--primary-text-color)
+
+  - type: grid
+    columns: 2
+    square: false
+    cards:
+      - type: custom:button-card
+        entity: sensor.acer_am100_temperatura
+        name: |
+          [[[
+            const isIt = (hass?.locale?.language || "en").toLowerCase().startsWith("it");
+            return isIt ? "TEMPERATURA" : "TEMPERATURE";
+          ]]]
+        icon: mdi:thermometer
+        show_state: true
+        state_display: |
+          [[[
+            const v = Number(entity?.state);
+            return Number.isFinite(v) ? `${v.toFixed(1)} °C` : "—";
+          ]]]
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - height: 82px
+            - border-radius: 14px
+            - padding: 10px
+            - box-shadow: none
+          icon:
+            - width: 21px
+            - color: var(--secondary-text-color)
+          name:
+            - font-size: 12px
+            - color: var(--secondary-text-color)
+          state:
+            - font-size: 18px
+            - font-weight: bold
+            - color: |
+                [[[
+                  return entity?.attributes?.color_code || entity?.attributes?.codice_colore || "var(--primary-text-color)";
+                ]]]
+
+      - type: custom:button-card
+        entity: sensor.acer_am100_umidita
+        name: |
+          [[[
+            const isIt = (hass?.locale?.language || "en").toLowerCase().startsWith("it");
+            return isIt ? "UMIDITÀ" : "HUMIDITY";
+          ]]]
+        icon: mdi:water-percent
+        show_state: true
+        state_display: |
+          [[[
+            const v = Number(entity?.state);
+            return Number.isFinite(v) ? `${v.toFixed(0)} %` : "—";
+          ]]]
+        tap_action:
+          action: more-info
+        styles:
+          card:
+            - height: 82px
+            - border-radius: 14px
+            - padding: 10px
+            - box-shadow: none
+          icon:
+            - width: 21px
+            - color: var(--secondary-text-color)
+          name:
+            - font-size: 12px
+            - color: var(--secondary-text-color)
+          state:
+            - font-size: 18px
+            - font-weight: bold
+            - color: |
+                [[[
+                  return entity?.attributes?.color_code || entity?.attributes?.codice_colore || "var(--primary-text-color)";
+                ]]]
+
+  - type: custom:button-card
+    entity: sensor.acer_am100_batteria
+    name: |
+      [[[
+        const isIt = (hass?.locale?.language || "en").toLowerCase().startsWith("it");
+        return isIt ? "BATTERIA DISPOSITIVO" : "DEVICE BATTERY";
+      ]]]
+    show_state: true
+    icon: |
+      [[[
+        const v = Number(entity?.state);
+        if (!Number.isFinite(v)) return "mdi:battery-unknown";
+        if (v >= 95) return "mdi:battery";
+        if (v >= 85) return "mdi:battery-90";
+        if (v >= 75) return "mdi:battery-80";
+        if (v >= 65) return "mdi:battery-70";
+        if (v >= 55) return "mdi:battery-60";
+        if (v >= 45) return "mdi:battery-50";
+        if (v >= 35) return "mdi:battery-40";
+        if (v >= 25) return "mdi:battery-30";
+        if (v >= 15) return "mdi:battery-20";
+        if (v > 5) return "mdi:battery-10";
+        return "mdi:battery-alert";
+      ]]]
+    state_display: |
+      [[[
+        const v = Number(entity?.state);
+        return Number.isFinite(v) ? `${v.toFixed(0)}%` : "—";
+      ]]]
+    tap_action:
+      action: more-info
+    styles:
+      card:
+        - height: 65px
+        - border-radius: 14px
+        - padding: 10px
+        - box-shadow: none
+      grid:
+        - grid-template-areas: '"i n s"'
+        - grid-template-columns: 40px 1fr auto
+      icon:
+        - width: 25px
+        - color: |
+            [[[
+              const v = Number(entity?.state);
+              if (!Number.isFinite(v)) return "var(--secondary-text-color)";
+              return v > 30 ? "#4caf50" : v > 15 ? "#ffb300" : "#f44336";
+            ]]]
+      name:
+        - justify-self: start
+        - font-size: 12px
+        - color: var(--secondary-text-color)
+      state:
+        - font-size: 18px
+        - font-weight: bold
+        - color: |
+            [[[
+              const v = Number(entity?.state);
+              if (!Number.isFinite(v)) return "var(--primary-text-color)";
+              return v > 30 ? "#4caf50" : v > 15 ? "#ffb300" : "#f44336";
+            ]]]
