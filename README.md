@@ -1,3 +1,5 @@
+![Acer Air Monitor AM100 Home Assistant Integration](docs/banner.jpeg)
+
 # Acer Air Monitor AM100 for Home Assistant
 
 Bring your **Acer Air Monitor AM100** back to life with full local control in Home Assistant.
